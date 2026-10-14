@@ -13,6 +13,7 @@ spawn-behavior = "center"
 
 [zoom]
 invert-zoom-scroll-direction = false
+track-invert-zoom-direction = false
 rewind-on-focus = true
 zoomed-esc-center = "screen"
 
@@ -25,6 +26,7 @@ trackpad-invert-y = false
 
 [display]
 multi-display-mode = "isolated"
+ignored-displays = []
 
 [animations]
 enable = true
@@ -46,6 +48,7 @@ bookmarks-goto = ["Super", "Shift"]
 | `whitelist` | `["Terminal", "Music"]` | Applications whose windows remain available. |
 | `spawn-behavior` | `"center"` | Placement policy for newly observed windows. |
 | `invert-zoom-scroll-direction` | `false` | Reverse vertical-scroll zoom direction. |
+| `zoom.track-invert-zoom-direction` | `false` | Reverse four-finger trackpad pinch zoom direction independently of scroll zoom. |
 | `rewind-on-focus` | `true` | When zoomed, clicking a window exits overview and returns the camera. When `false`, clicks and other input pass through to windows while the camera stays zoomed. |
 | `camera.center-on-cmd-tab` | `true` | Center the camera on the active application's focused window after switching apps with `Cmd+Tab`. |
 | `zoomed-esc-center` | `"screen"` | Escape anchor: `screen`, `mouse`, or `focus`. |
@@ -56,6 +59,7 @@ bookmarks-goto = ["Super", "Shift"]
 | `animations.enable` | `true` | Enable camera, zoom, and window movement animations. |
 | `animations.speed` | `1.0` | Animation speed multiplier: `2.0` is twice as fast and `0.5` is half speed. Must be between `0.1` and `10`. |
 | `multi-display-mode` | `"isolated"` | Camera coordination policy for displays. |
+| `display.ignored-displays` | `[]` | Display names from `minfwm list displays` that minfwm leaves unmanaged. |
 | `keybinds.super` | `["Cmd", "Alt"]` | `Super` modifier chord for pan, zoom, and pin. Supported values: `Cmd`, `Alt`, `Shift`, `Ctrl`. |
 | `keybinds.center-camera-to-focus` | `["Super", "F"]` | Move the camera to center the focused window. |
 | `keybinds.center-focus-to-camera` | `["Super", "S"]` | Move the focused window to the center of the camera. |
