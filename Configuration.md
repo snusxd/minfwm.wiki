@@ -45,6 +45,7 @@ horizontal-tuning = "auto"
 invert-zoom-scroll-direction = false
 track-invert-zoom-direction = false
 rewind-on-focus = true
+overview-previews = true
 zoomed-esc-center = "screen"
 
 [pins]
@@ -58,10 +59,14 @@ speed = 1.0
 multi-display-mode = "isolated"
 ignored-displays = []
 
+[bookmarks]
+save-focus = true
+
 [keybinds]
 super = ["Cmd", "Alt"]
 center-camera-to-focus = ["Super", "F"]
 center-focus-to-camera = ["Super", "S"]
+temporarily-fullscreen = ["Super", "Ctrl", "F"]
 drag-everywhere = ["Super", "Ctrl"]
 bookmarks-add = ["Super"]
 bookmarks-goto = ["Super", "Shift"]
@@ -113,8 +118,37 @@ Snapping automatically eases large windows into place along display borders when
 | --- | --- | --- |
 | `invert-zoom-scroll-direction` | `false` | Invert zoom direction when scrolling with `Super` + scroll wheel. |
 | `track-invert-zoom-direction` | `false` | Invert four-finger trackpad pinch zoom direction independently. |
-| `rewind-on-focus` | `true` | When zoomed out, clicking a window exits overview and focuses that window. If `false`, clicks interact directly with the scaled window. |
+| `rewind-on-focus` | `true` | When zoomed out, clicking a window exits overview and focuses that window. If `false`, clicking a thumbnail restores and focuses its live window at the current zoom; subsequent clicks interact with it normally. This option does not disable previews. |
+| `overview-previews` | `true` | Show static preview thumbnails for distant windows in overview mode to improve performance. Requires Screen Recording permission. |
 | `zoomed-esc-center` | `"screen"` | Camera target when pressing `Escape` to exit overview: `"screen"`, `"mouse"`, or `"focus"`. |
+
+> [!TIP]
+> **Overview Previews**: When zooming far out, `minfwm` can display lightweight preview thumbnails for background windows instead of continuously rendering live windows. Active and pinned windows always stay live. With previews enabled, the daemon requests missing Screen Recording permission once when it starts rendering displays, independently of `rewind-on-focus`. If access is denied, overview keeps all windows live. Enable previously denied access in System Settings → Privacy & Security → Screen Recording; macOS may require restarting the daemon after granting it.
+
+With `rewind-on-focus = false`, the first click on a thumbnail selects it and
+promotes its original to a live window without changing the camera or scale.
+That selection click is consumed, including its mouse-up, so it cannot activate
+a control or another application underneath the thumbnail. Further clicks and
+typing go to the selected live window; the previously focused window can become
+a thumbnail. With `rewind-on-focus = true`, selection retains the return to 100%.
+
+Overview diagnostics use the `OverviewPreview:` prefix in the daemon log
+(`~/Library/Logs/minfwm.log` when launched by `minfwm start` or `dev-update`).
+Permission and mode changes are logged once. `first-snapshot-ready` confirms
+capture succeeded; `first-preview-shown` immediately reports the first replacement,
+including during short overview sessions. `shown=N` reports how many originals were replaced
+by previews in that display frame. Changed counts, cache bytes, captures and
+failures are reported at most once per second. Capture errors include the stage,
+macOS error domain/code and live fallback, with repeated errors limited to once
+per five seconds. Window IDs are logged; window titles and contents are omitted.
+`WindowRenderer: preview-parking-failed` identifies backend failures that keep a
+captured window live, also limited to once per five seconds.
+`preview-session-ended` and `cache-released` report return to live presentation
+and release of cached snapshots. These logs confirm the code path, not image
+quality or a measured performance improvement.
+
+Set `MINFWM_TRACE_OVERVIEW=1` when launching the daemon for additional `OVERVIEW`
+timings and live-update counts once per second during overview.
 
 ---
 
@@ -144,6 +178,14 @@ Snapping automatically eases large windows into place along display borders when
 
 ---
 
+### `[bookmarks]`
+
+| Key | Default | Description |
+| --- | --- | --- |
+| `save-focus` | `true` | Save the focused window with each bookmark and restore focus when jumping to it. Set to `false` to save camera position only. |
+
+---
+
 ### `[keybinds]`
 
 Modifiers can include: `"Cmd"`, `"Alt"` (Option), `"Shift"`, `"Ctrl"`, and `"Super"`.
@@ -153,6 +195,7 @@ Modifiers can include: `"Cmd"`, `"Alt"` (Option), `"Shift"`, `"Ctrl"`, and `"Sup
 | `super` | `["Cmd", "Alt"]` | Modifier chord representing the `Super` key throughout `minfwm`. |
 | `center-camera-to-focus` | `["Super", "F"]` | Shortcut to pan the camera to center the focused window. |
 | `center-focus-to-camera` | `["Super", "S"]` | Shortcut to move the focused window to the center of your screen. |
+| `temporarily-fullscreen` | `["Super", "Ctrl", "F"]` | Use the native macOS Fill command (macOS 15+); camera movement or zoom restores the previous frame. The app must expose the system Fill menu item. |
 | `drag-everywhere` | `["Super", "Ctrl"]` | Modifiers to hold while dragging any part of a window to move it. |
 | `bookmarks-add` | `["Super"]` | Modifiers to hold with digits 1–9 to save a camera bookmark slot (e.g. `Super + 1`). |
 | `bookmarks-goto` | `["Super", "Shift"]` | Modifiers to hold with digits 1–9 to jump to a saved bookmark (e.g. `Super + Shift + 1`). |
